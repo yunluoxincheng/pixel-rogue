@@ -22,10 +22,12 @@ description: >-
 | 采纳候选到游戏并重建音库 | `sfx_adopt_candidates` | `node scripts/sfx-studio.mjs adopt --cue <c> --candidate <id>` |
 | 退回内置合成 | `sfx_revert_cue` | 工坊网页「退回内置合成」 |
 | 删除淘汰候选 | `sfx_delete_candidate` | 工坊网页删除按钮 |
-| 重建线上音库 | `sfx_rebuild_bank` | `node scripts/dev-task.mjs node scripts/build-weapon-sfx.mjs` |
+| 重建线上音库 | `sfx_rebuild_bank` | `node scripts/build-weapon-sfx.mjs` |
 | 检查 Python/GPU/AI 环境 | `sfx_env_status` | `node scripts/sfx-studio.mjs env` |
 | Pedalboard 录音棚混音/游戏化精修 | `sfx_pedalboard_batch` | `node scripts/sfx-studio.mjs mix --spec <json>` |
 | 本地 RTX GPU 文生音效（Stable Audio Open） | `sfx_ai_generate_batch` | `node scripts/sfx-studio.mjs ai-gen --spec <json>` |
+
+若仓库中有 `scripts/dev-task.mjs`，请按项目约定优先使用 `node scripts/dev-task.mjs node scripts/build-weapon-sfx.mjs` 重建音库。
 
 覆盖全部 7 把武器：`missile`（导弹）、`laser`（激光）、`charged`（强化弹）、`katana`（太刀）、`greatsword`（大剑）、`arcane`（元素使）、`domain`（坍缩领域，含 56 条独立 OGG 资产）。
 

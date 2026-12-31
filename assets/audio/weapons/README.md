@@ -36,8 +36,10 @@ node scripts/sfx-studio.mjs list
 ## 3. 采纳生效与手动外部 WAV 覆盖
 
 - **网页一键采纳**：在工坊里选中满意的候选，点「✓ 采纳到游戏」或顶部「批量采纳当前已选」，工坊会自动写入正式目录并重建 `public/assets/audio/weapons/attacks-v1.wav` 与 `src/game/data/weaponSound.ts`。
-- **外部工具（REAPER / Audacity / ElevenLabs）素材**：既可在网页直接导入某个槽位的候选区对比，也可以直接放入 `assets/audio/weapons/<武器id>/<cue>-01.wav` 后执行 `node scripts/dev-task.mjs node scripts/build-weapon-sfx.mjs`（脚本自动重采样至 44.1kHz、0ms 去头静音、响度归一化并自动派生 `crowd / fast` 档）。
+- **外部工具（REAPER / Audacity / ElevenLabs）素材**：既可在网页直接导入某个槽位的候选区对比，也可以直接放入 `assets/audio/weapons/<武器id>/<cue>-01.wav` 后执行 `node scripts/build-weapon-sfx.mjs`（脚本自动重采样至 44.1kHz、0ms 去头静音、响度归一化并自动派生 `crowd / fast` 档）。
 - 如需微调某个槽位外部 WAV 的增益或裁剪，可在 `assets/audio/weapons/overrides.json` 中按 cue 配置 `gainDb` / `targetRmsDb` / `maxPeak` / `hpHz` / `maxSec`。
+
+若仓库中有 `scripts/dev-task.mjs`，请按项目约定优先使用 `node scripts/dev-task.mjs node scripts/build-weapon-sfx.mjs` 重建音库。
 
 ## 4. 项目级 MCP + Skill 插件（开箱即用，无需改全局配置）
 
