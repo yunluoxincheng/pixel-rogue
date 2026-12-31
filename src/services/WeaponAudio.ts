@@ -41,9 +41,16 @@ const cooldown: Partial<Record<Attack, number>> = {
   charged: 0.055,
   launch: 0.09,
   ignite: 0.09,
-  blast: 0.095,
+  blast: 0.085,
+  blastMicro: 0.042,
+  blastIon: 0.075,
   focus: 0.19,
   slash: 0.18,
+  katanaSwing: 0.055,
+  katanaHit: 0.055,
+  katanaIai: 0.09,
+  katanaGale: 0.08,
+  katanaShadow: 0.08,
   laserStart: 0.08,
   laserStop: 0.08,
   laserCollapse: 0.09,
@@ -123,7 +130,26 @@ export class WeaponAudio {
     }
     if (this.mix === "fast" && (key === "contact" || key === "pierce")) level *= 0.58 / 0.93;
     if (age(key) < 0.18) level *= 0.76;
-    if (this.voices.size >= 8) return;
+    if (this.voices.size >= 8) {
+      // Never drop flagship impact cues behind swarm micro-pops or trail voices.
+      const highPriority =
+        key === "blast" ||
+        key === "heavyStrike" ||
+        key === "laserMeltdown" ||
+        key === "collapse" ||
+        key === "katanaIai";
+      let evicted = false;
+      if (highPriority) {
+        for (const v of this.voices) {
+          if (v.key === "blastMicro" || v.key === "ignite" || v.key === "contact" || v.key === "shot") {
+            this.fade(v);
+            evicted = true;
+            break;
+          }
+        }
+      }
+      if (!evicted) return;
+    }
     this.last.set(key, now);
     // Independent round-robin takes never consume combat randomness.
     const cue = WEAPON_CUES[key];

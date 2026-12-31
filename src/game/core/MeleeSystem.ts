@@ -127,11 +127,17 @@ export function meleeSwing(this: GameCore, opts: MeleeSwingOptions): Enemy[] {
 
   const basicSword = this.warriorStyle === "greatsword" && opts.weapon === "greatsword" &&
     !opts.impact && !opts.spin && !opts.dashSlash && !opts.triHit;
+  const katanaSlash = this.warriorStyle === "katana" && opts.weapon === "katana";
   if (basicSword) {
     this.weaponEvents.push({
       kind: "swing", at: this.time, x: p.x, y: p.y, angle, arc: spread, radius: opts.radius,
       heavy: !!opts.heavy, reverse: !opts.heavy && this.warriorSwingCount === 2,
       hits: landed.map(({ x, y }) => ({ x, y })),
+    });
+  } else if (katanaSlash) {
+    this.weaponEvents.push({
+      kind: "katana", at: this.time, x: p.x, y: p.y, angle,
+      hits: landed.length, spin: !!opts.spin,
     });
   }
   this.slashes.push({
@@ -165,7 +171,7 @@ export function meleeSwing(this: GameCore, opts: MeleeSwingOptions): Enemy[] {
       }
     }
     this.shake = Math.min(this.shake + (opts.shake ?? 2), 8);
-    if (!basicSword) this.audio.beep(300, 0.06, "square", 0.03, -120);
+    if (!basicSword && !katanaSlash) this.audio.beep(300, 0.06, "square", 0.03, -120);
   }
   return landed;
 }

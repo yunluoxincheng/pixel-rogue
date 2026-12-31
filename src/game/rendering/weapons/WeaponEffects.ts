@@ -75,12 +75,26 @@ function playAttack(audio: WeaponAudio, event: WeaponEvent) {
       return audio.play(event.special ? "pierce" : "contact");
     case "launch":
     case "ignite":
-    case "blast":
       return audio.play(event.kind, event.micro ? 0.55 : 1);
+    case "blast": {
+      if (event.micro) {
+        audio.play("blastMicro", 0.78, 1);
+      } else {
+        const radiusScale = clamp((event.radius - 44) / 60, -0.1, 0.25);
+        const rate = clamp(1 - radiusScale * 0.22, 0.88, 1.06);
+        audio.play("blast", clamp(1 + radiusScale * 0.25, 0.95, 1.15), rate);
+      }
+      if (event.ion) {
+        audio.play("blastIon", event.micro ? 0.62 : 0.92, event.micro ? 1.12 : 1);
+      }
+      return;
+    }
     case "swing": {
       const strike = event.hits.length > 0;
       return audio.play(event.heavy ? (strike ? "heavyStrike" : "heavySwing") : strike ? "strike" : "swing");
     }
+    case "katana":
+      return audio.play(event.spin ? "katanaGale" : event.hits > 0 ? "katanaHit" : "katanaSwing");
   }
 }
 
@@ -102,6 +116,9 @@ export class WeaponEffects {
   private attacks: WeaponEvent[] = [];
   private spells: Spell[] = [];
   private seenLaserAux = new Set<LaserLine>();
+  private lastKatanaRush: unknown = null;
+  private seenKatanaGales = new WeakSet<object>();
+  private seenKatanaShadows = new WeakSet<object>();
   private channel = false;
   private beamEnd: BeamEnd | null = null;
   private winding: MageElement | null = null;
@@ -119,6 +136,9 @@ export class WeaponEffects {
     this.lastEvents = this.lastSpells = undefined;
     this.attacks.length = this.spells.length = 0;
     this.seenLaserAux.clear();
+    this.lastKatanaRush = null;
+    this.seenKatanaGales = new WeakSet();
+    this.seenKatanaShadows = new WeakSet();
     this.channel = false;
     this.beamEnd = this.winding = this.hole = this.release = null;
     this.marks.clear();
@@ -141,7 +161,7 @@ export class WeaponEffects {
         this.clear();
         audio.stop();
       }
-      if (core.state === "start" || core.state === "over" || weapon === "katana") return;
+      if (core.state === "start" || core.state === "over") return;
       this.owner = player;
       this.weapon = weapon;
       this.baseRate = statBase(core.prof, core.warriorStyle, core.mageWeapon).fireRate;
@@ -185,9 +205,29 @@ export class WeaponEffects {
     if (this.lastEvents !== core.weaponEvents) {
       this.lastEvents = core.weaponEvents;
       for (const event of core.weaponEvents) {
-        this.attacks.push(event);
+        if (event.kind !== "katana") this.attacks.push(event);
         playAttack(audio, event);
       }
+    }
+    if (weapon === "katana") {
+      if (core.warriorIaiRush && core.warriorIaiRush !== this.lastKatanaRush) {
+        audio.play("katanaIai");
+      }
+      this.lastKatanaRush = core.warriorIaiRush;
+      for (const g of core.katanaGales) {
+        if (!this.seenKatanaGales.has(g)) {
+          this.seenKatanaGales.add(g);
+          audio.play("katanaGale");
+        }
+      }
+      for (const s of core.katanaShadows) {
+        if (!this.seenKatanaShadows.has(s)) {
+          this.seenKatanaShadows.add(s);
+          audio.play("katanaShadow");
+        }
+      }
+    } else {
+      this.lastKatanaRush = null;
     }
     if (element && element !== this.winding) {
       audio.play(`${element}Wind`, 1, clamp(0.55 / mageWindup(core), 0.78, 1.5));

@@ -12,6 +12,7 @@ export type WeaponEvent = { x: number; y: number; angle: number; at: number } & 
   | { kind: "blast"; radius: number; micro: boolean; ion: boolean }
   | { kind: "swing"; radius: number; arc: number; heavy: boolean; reverse: boolean;
       hits: readonly { x: number; y: number }[] }
+  | { kind: "katana"; hits: number; spin: boolean }
 );
 
 export type DamageSource =
